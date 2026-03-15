@@ -1,0 +1,35 @@
+#!/usr/bin/env zsh
+
+release_file=/etc/os-release
+logfile=/var/log/updater.log
+errorlog=/var/log/updater_errors.log
+
+check-status(){
+  if [ $? -ne 0 ]
+  then
+      echo "Error occurred, check $errorlog file"
+  fi
+}
+
+# updates for arch
+if grep -q "Arch" $release_file
+then  
+  sudo pacman -Syu -y 1>>$logfile 2>>$errorlog 
+  check-status
+fi
+
+# updates for ubuntu or debian
+if grep -q "Debian" $release_file || grep -q "Ubuntu" $release_file
+then  
+  sudo apt update -y 1>>$logfile 2>>$errorlog 
+  sudo apt dist-upgrade -y 1>>$logfile 2>>$errorlog 
+  check-status
+fi
+
+# updates for fedora
+if grep -q "Fedora" $release_file
+then  
+  sudo dnf upgrade -y 1>>$logfile 2>>$errorlog 
+  check-status
+fi
+
